@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Zinda Ho? design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Gulzar&display=swap" rel="stylesheet">
+<style>
+:root{--black:#050505;--raise:#121212;--line:#2b2b2b;--edge:#6f6f6f;--soft:#a6a6a6;--white:#fafafa;--alarm:#ff6a4d;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --life:conic-gradient(from 20deg,#ff6b3d,#ffc23d,#3fe0a0,#35b6ff,#7f9bff,#ff6fb5,#ff6b3d);
+  --glass:rgba(255,255,255,.09);--rim:rgba(255,255,255,.2)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:400 16px/1.45 Onest,sans-serif;color:var(--white);background:#1d1d1d;-webkit-tap-highlight-color:transparent;color-scheme:dark}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--white);outline-offset:4px}
+svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
+.desk{min-height:100%;display:flex;justify-content:center;align-items:center;gap:56px;padding:28px}
+.notes{width:220px}
+.notes h1{font:400 42px/1.8 Gulzar,serif;direction:rtl;text-align:left}
+.notes p{color:#b5b5b5;font-size:14px;margin-bottom:16px}
+.notes button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:10px;color:#c9c9c9}
+.notes button:hover{background:#2b2b2b}
+.notes button.on{background:var(--white);color:var(--black);font-weight:600}
+
+.phone{width:390px;height:min(800px,calc(100vh - 56px));background:var(--black);border-radius:46px;box-shadow:0 0 0 1px #4a4a4a,0 0 0 9px #0b0b0b,0 0 0 10px #4a4a4a;overflow:hidden;position:relative;display:flex;flex-direction:column}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.screen{display:none;position:relative;flex:1;min-height:0;flex-direction:column;padding:26px 24px 18px;overflow:hidden auto}
+.screen.on{display:flex}
+.screen.on>*{animation:in .5s var(--ease) backwards}
+.screen.on>:nth-child(2){animation-delay:.05s}.screen.on>:nth-child(3){animation-delay:.1s}.screen.on>:nth-child(n+4){animation-delay:.15s}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+
+.top{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin-bottom:6px}
+.word{font:400 25px/1.9 Gulzar,serif;direction:rtl}
+.streak{font-weight:600;font-size:15px}
+h2{font-size:29px;line-height:1.16;font-weight:600;letter-spacing:-.03em;text-wrap:balance}
+.sub{color:var(--soft);margin-top:10px;text-wrap:pretty}
+
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center}
+.tap{position:relative;width:min(264px,40vh,72vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;touch-action:manipulation}
+.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke-width:3}
+.ring .a{stroke:var(--line)}
+.ring .b{transition:stroke-dashoffset 1s var(--ease),stroke .4s}
+.face{width:88%;aspect-ratio:1;border-radius:50%;background:var(--raise);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:background .45s,color .45s,transform .25s var(--ease)}
+.tap:active .face{transform:scale(.95)}
+.face b{font-size:20px;font-weight:600;letter-spacing:-.015em}
+.mark{width:52%;stroke-width:5}
+/* colour is life: it flows while you are okay and drains when you miss */
+.tap::before{content:"";position:absolute;inset:-4%;border-radius:50%;background:var(--life);filter:blur(38px);opacity:.42;animation:turn 16s linear infinite;transition:opacity .7s;pointer-events:none}
+.tap .face{position:relative;overflow:hidden;color:var(--black)}
+.tap .face::before{content:"";position:absolute;inset:-22%;background:var(--life);filter:blur(20px);animation:turn 11s linear infinite;transition:opacity .7s}
+.tap .face::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 20%,rgba(255,255,255,.6),transparent 46%);box-shadow:inset 0 1px 2px rgba(255,255,255,.7),inset 0 -14px 30px rgba(0,0,0,.16);transition:opacity .7s}
+.tap .face>*{position:relative;z-index:1}
+@keyframes turn{to{transform:rotate(1turn)}}
+.done #tap::before{opacity:.8}
+.late #tap::before,.late #tap .face::before,.late #tap .face::after{opacity:0}
+.late #tap .face{color:var(--alarm)}
+.mark .base{opacity:.38;transition:opacity .4s}
+.mark .sweep{stroke-dasharray:34 100;animation:sweep 2.4s linear infinite}
+@keyframes sweep{from{stroke-dashoffset:34}to{stroke-dashoffset:-100}}
+.done #tap .base,.late #tap .base{opacity:1}
+.done #tap .sweep,.late #tap .sweep{display:none}
+.late #tap{color:var(--alarm)}
+.say{min-height:60px}
+.say,.hello{position:relative}
+.say::before,.hello::before{content:"";position:absolute;inset:-14px -40px -30px;z-index:-1;background:radial-gradient(closest-side,var(--black) 62%,transparent)}
+.mid{isolation:isolate}
+.say strong{display:block;font-size:21px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px}
+.say span{color:var(--soft)}
+.swap{animation:in .45s var(--ease)}
+
+.cta{width:100%;min-height:56px;border-radius:16px;background:var(--white);color:var(--black);font-size:17px;font-weight:600;transition:transform .2s var(--ease)}
+.cta:active,.nudge:active,.step button:active{transform:scale(.97)}
+.quiet{width:100%;min-height:50px;font-weight:500;color:var(--white)}
+.push{margin-top:auto;padding-top:20px}
+.field{display:block;margin-top:22px;font-weight:500}
+.field input{width:100%;min-height:54px;margin-top:8px;padding:0 16px;border:1px solid var(--edge);border-radius:14px;background:var(--black);font-size:17px}
+.field input:focus{outline:0;border-color:var(--white);box-shadow:0 0 0 1px var(--white)}
+.chips{display:flex;gap:8px;margin-top:8px}
+.chips button{flex:1;min-height:50px;border:1px solid var(--edge);border-radius:14px;background:var(--black);font-weight:500;transition:background .2s,color .2s}
+.chips button.on{background:var(--white);color:var(--black);border-color:var(--white);font-weight:600}
+
+.who{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.dot{width:46px;height:46px;border-radius:50%;background:var(--white);color:var(--black);display:grid;place-items:center;flex:none}
+.dot svg{width:30px;stroke-width:8}
+.who .t{flex:1;min-width:0}.who strong{display:block;font-size:18px;font-weight:600}
+.who small{font-size:14px;color:var(--soft)}
+.who.lost .dot{background:none;box-shadow:inset 0 0 0 1.5px var(--alarm);color:var(--alarm)}
+.who.lost small{color:var(--alarm)}
+.nudge{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:var(--black);font-weight:600}
+
+.clock{font-size:76px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.055em}
+.step{display:flex;align-items:center;justify-content:center;gap:14px}
+.step button{width:50px;height:50px;border-radius:50%;border:1px solid var(--edge);background:var(--black);font-size:24px;line-height:1}
+.road{position:relative;width:100%;height:44px;--p:0}
+.road i{position:absolute;left:0;right:44px;top:50%;height:2px;background:var(--line);overflow:hidden}
+.road i::after{content:"";position:absolute;inset:0;background:var(--white);transform:scaleX(var(--p));transform-origin:0;transition:transform 1.8s var(--ease)}
+.road span{position:absolute;left:0;right:44px;top:50%;transform:translateX(calc(var(--p)*100%));transition:transform 1.8s var(--ease)}
+.road span::after{content:"";position:absolute;left:-7px;top:-6px;width:14px;height:14px;border-radius:50%;background:var(--white)}
+.road svg{position:absolute;right:0;top:6px;width:30px;stroke-width:2.2;color:var(--soft);transition:color .5s 1.2s}
+.road.in svg{color:var(--white)}
+
+.alert .mark{width:170px;color:var(--alarm);margin:26px auto 34px;stroke-width:3}
+.facts{margin:24px 0;border-top:1px solid var(--line)}
+.facts div{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.facts dt{color:var(--soft)}.facts dd{font-weight:600}
+
+.aura{position:absolute;left:-10%;right:-10%;bottom:-90px;height:190px;border-radius:50%;background:linear-gradient(90deg,#ff6b3d,#ffc23d,#3fe0a0,#35b6ff,#ff6fb5);filter:blur(46px);opacity:0;transition:opacity .6s;pointer-events:none}
+.bar .aura{opacity:.34}.bar.late .aura{opacity:0}
+.bar .screen{padding-bottom:108px}
+.tabs{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;padding:6px;border-radius:30px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.06));border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 34px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
+.tabs[hidden]{display:none}
+.tabs i{position:absolute;top:6px;left:6px;width:calc((100% - 12px)/3);height:50px;border-radius:24px;background:rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.28);transition:transform .45s var(--ease)}
+.tabs button{position:relative;flex:1;min-height:50px;border-radius:24px;font-weight:500;color:#d2d2d2;transition:color .25s}
+.tabs button.on{color:var(--white);font-weight:600}
+
+.open{padding:0;flex:1;min-width:0;display:flex;align-items:center;gap:14px;text-align:left}
+.who .t,.who small{display:block}
+.new{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--white);color:var(--black);font-size:13px;font-weight:700;display:grid;place-items:center}
+
+.screen.chat{padding:18px 16px 16px}
+.chead{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.chead .back{width:44px;height:44px;margin-left:-8px;display:grid;place-items:center}
+.chead .back svg{width:22px;stroke-width:2.2}
+.chead strong{display:block;font-size:19px;font-weight:600;line-height:1.2}.chead small{font-size:14px;color:var(--soft)}
+.msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:18px 0}
+.msgs>:first-child{margin-top:auto}
+.msg{max-width:78%;padding:11px 15px;border-radius:20px;background:#212121;align-self:flex-start;border-bottom-left-radius:6px;overflow-wrap:anywhere;animation:in .4s var(--ease) backwards}
+.msg.me{align-self:flex-end;background:var(--white);color:var(--black);border-radius:20px 20px 6px 20px}
+.msg.yaad{color:var(--black);font-weight:600;padding:14px 18px;background:linear-gradient(100deg,#ff6b3d,#ffc23d,#3fe0a0,#35b6ff,#ff6fb5,#ff6b3d) 0 0/300% 100%;animation:in .4s var(--ease) backwards,flow 9s linear infinite alternate}
+@keyframes flow{to{background-position:100% 0}}
+.asks{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}
+.asks button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;background:var(--glass);border:1px solid var(--rim);font-size:15px;font-weight:500}
+.asks .yaadbtn{border-color:transparent;background:linear-gradient(#141414,#141414) padding-box,linear-gradient(90deg,#ff6b3d,#ffc23d,#3fe0a0,#35b6ff,#ff6fb5) border-box}
+.write{display:flex;gap:8px}
+.write input{flex:1;min-width:0;min-height:52px;padding:0 18px;border-radius:26px;background:var(--glass);border:1px solid var(--rim);font-size:16px}
+.write input::placeholder{color:#b0b0b0}
+.write input:focus{outline:0;border-color:var(--white)}
+.write button{width:52px;height:52px;flex:none;border-radius:50%;background:var(--white);color:var(--black);display:grid;place-items:center}
+.write svg{width:22px;stroke-width:2.4}
+
+.lock{text-align:center}
+.lock .big{font-size:82px;font-weight:600;letter-spacing:-.055em;line-height:1;margin-top:50px}
+.lock>p{color:#d2d2d2;margin-top:8px}
+.notes-in{margin-top:auto;display:flex;flex-direction:column;gap:10px;text-align:left;padding-bottom:10px}
+.note{padding:14px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.07));border:1px solid var(--rim);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);animation:drop .7s var(--ease) backwards}
+.note:nth-child(1){animation-delay:.3s}.note:nth-child(2){animation-delay:.9s}.note:nth-child(3){animation-delay:1.5s}
+@keyframes drop{from{opacity:0;transform:translateY(-26px) scale(.96)}}
+.note>button:first-child{padding:0;display:flex;gap:12px;align-items:center;width:100%;text-align:left}
+.note strong{display:block;font-size:16px;font-weight:600;line-height:1.25}.note small{display:block;font-size:14px;color:#d2d2d2;margin-top:2px}
+.orb{width:42px;height:42px;flex:none;border-radius:50%;background:var(--life);color:var(--black);display:grid;place-items:center}
+.orb svg{width:29px;stroke-width:9}.orb .base{opacity:1!important}.orb .sweep{display:none}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts button{flex:1;min-height:44px;border-radius:15px;background:rgba(255,255,255,.14);font-weight:600;font-size:15px}
+.toast{position:absolute;left:24px;right:24px;bottom:104px;padding:14px 18px;border-radius:14px;background:var(--white);color:var(--black);font-weight:600;text-align:center;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+
+@media(max-width:760px){
+  body{background:var(--black)}.desk{padding:0;display:block;height:100dvh}.notes{display:none}
+  .phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}
+}
+@media(max-height:640px){.mid{gap:18px}.clock{font-size:60px}.alert .mark{margin:8px auto 14px}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}.mark .base{opacity:1}.mark .sweep{display:none}}
+</style>
+</head>
+<body>
+<div class="desk">
+  <aside class="notes">
+    <h1>زندہ ہو؟</h1>
+    <p>Design for approval. Names and times are samples.</p>
+    <nav id="nav" aria-label="Design screens"></nav>
+  </aside>
+
+  <main class="phone" id="phone">
+    <canvas id="lines" aria-hidden="true"></canvas>
+    <div class="aura" aria-hidden="true"></div>
+
+    <section class="screen" data-s="welcome">
+      <div class="top"><span class="word">زندہ ہو؟</span></div>
+      <div class="mid">
+        <div class="tap" aria-hidden="true"><svg class="ring" viewBox="0 0 200 200"><circle class="a" cx="100" cy="100" r="98"/></svg><div class="face" data-mark="pulse"></div></div>
+        <div class="hello"><h2>Roz ek tap. Ghar walon ko tasalli.</h2><p class="sub">Tap miss hua to unhein khabar mil jayegi.</p></div>
+      </div>
+      <button class="cta" data-go="setup">Shuru karein</button>
+      <button class="quiet" data-go="family">Mujhe invite mila hai</button>
+    </section>
+
+    <section class="screen" data-s="setup">
+      <div class="top"><span class="word">زندہ ہو؟</span></div>
+      <h2>Bas teen cheezein</h2>
+      <label class="field">Aap ka naam<input value="Ali" autocomplete="given-name"></label>
+      <div class="field" id="tl">Roz kis time tak tap karna hai?
+        <div class="chips" role="group" aria-labelledby="tl"><button>12 PM</button><button>6 PM</button><button class="on">10 PM</button></div></div>
+      <label class="field">Kis ko khabar karein?<input value="Ammi" autocomplete="off"></label>
+      <p class="sub">Unhein sirf ek dafa link jayega. Phir sari baatein yahin, isi app mein.</p>
+      <div class="push"><button class="cta" data-go="home">Ammi ko link bhejein</button></div>
+    </section>
+
+    <section class="screen" data-s="home">
+      <div class="top"><span class="word">زندہ ہو؟</span><span class="streak" id="streak"></span></div>
+      <div class="mid">
+        <button class="tap" id="tap"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="a" cx="100" cy="100" r="98"/><circle class="b" id="arc" cx="100" cy="100" r="98" pathLength="100" stroke-dasharray="100"/></svg>
+          <span class="face" data-mark="pulse"><b id="label"></b></span></button>
+        <div class="say" aria-live="polite"><strong id="line"></strong><span id="under"></span></div>
+      </div>
+    </section>
+
+    <section class="screen" data-s="family">
+      <div class="top"><span class="word">زندہ ہو؟</span></div>
+      <h2>Ghar wale</h2>
+      <div style="margin-top:10px">
+        <div class="who"><button class="open" data-chat="Ammi"><span class="dot" data-mark="tick"></span><span class="t"><strong>Ammi</strong><small>Khana khaya?</small></span></button><span class="new" aria-label="2 naye paigham">2</span></div>
+        <div class="who"><button class="open" data-chat="Sana"><span class="dot" data-mark="tick"></span><span class="t"><strong>Sana</strong><small>Zinda, 1:40 PM</small></span></button></div>
+        <div class="who lost"><button class="open" data-chat="Bilal"><span class="dot" data-mark="flat"></span><span class="t"><strong>Bilal</strong><small>Kal raat se khamosh</small></span></button><button class="nudge" data-toast="Bilal se pooch liya: Zinda ho?">Poochein</button></div>
+      </div>
+      <div class="push"><button class="cta" data-toast="Yahan link share hoga">Kisi aur ko bulayein</button></div>
+    </section>
+
+    <section class="screen chat" data-s="chat">
+      <div class="chead"><button class="back" data-go="family" aria-label="Wapis"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div><strong id="cname"></strong><small id="cstate"></small></div></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="asks"><button class="yaadbtn" data-say="Aap ki yaad aa rahi hai" data-yaad>Yaad aayi</button><button data-say="Zinda ho?">Zinda ho?</button><button data-say="Khana khaya?">Khana khaya?</button></div>
+      <form class="write" id="write"><input id="text" aria-label="Paigham" placeholder="Kuch likhein" autocomplete="off"><button aria-label="Bhejein"><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></form>
+    </section>
+
+    <section class="screen lock" data-s="lock">
+      <div class="big">4:18</div><p>Jumma, 18 December</p>
+      <div class="notes-in">
+        <div class="note"><button data-chat="Ammi"><span class="orb" data-mark="pulse"></span><span><strong>Ammi ko aap ki yaad aayi</strong><small>Abhi abhi</small></span></button></div>
+        <div class="note"><button data-chat="Ammi"><span class="orb" data-mark="pulse"></span><span><strong>Ammi ne kuch poocha hai</strong><small>Khana khaya?</small></span></button><div class="acts"><button data-chat="Ammi" data-say="Haan, kha liya">Haan, kha liya</button><button data-chat="Ammi">Jawab likhein</button></div></div>
+        <div class="note"><button data-go="home"><span class="orb" data-mark="pulse"></span><span><strong>Zinda ho?</strong><small>Ammi intezar mein hain. Bas ek tap.</small></span></button></div>
+      </div>
+    </section>
+
+    <section class="screen" data-s="safar">
+      <div class="top"><span class="word">زندہ ہو؟</span></div>
+      <h2 id="triphead">Kab tak ghar pohnchna hai?</h2>
+      <p class="sub" id="tripsub">Us time tak tap na hua to Ammi ko khabar jayegi.</p>
+      <div class="mid">
+        <div><div class="step"><button id="minus" aria-label="30 minute kam">−</button><span class="clock" id="clock" aria-live="polite">11:00</span><button id="plus" aria-label="30 minute zyada">+</button></div>
+        <p class="sub">PM, aaj raat</p></div>
+        <div class="road" id="road" aria-hidden="true"><i></i><span></span><svg viewBox="0 0 30 30"><path d="M3 14 15 4l12 10M6.500 11.500V26h17V11.500"/></svg></div>
+      </div>
+      <button class="cta" id="trip">Safar shuru</button>
+    </section>
+
+    <section class="screen alert" data-s="alert">
+      <div class="top"><span class="word">زندہ ہو؟</span></div>
+      <div data-mark="flat"></div>
+      <h2>Ali ne aaj tap nahi kiya.</h2>
+      <p class="sub">Shayad phone band ho. Ek dafa call kar ke pooch lein.</p>
+      <dl class="facts"><div><dt>Aakhri tap</dt><dd>Kal, 8:42 PM</dd></div><div><dt>Aaj ka time</dt><dd>10:00 PM</dd></div><div><dt>Yaad dilaya</dt><dd>2 dafa</dd></div></dl>
+      <div class="push"><button class="cta" data-toast="Yahan call lagegi">Ali ko call karein</button><button class="quiet" data-toast="Sab ko bata diya: Ali theek hai">Baat ho gayi, Ali theek hai</button></div>
+    </section>
+
+    <nav class="tabs" id="tabs" aria-label="App"><i aria-hidden="true"></i><button data-go="home">Zinda</button><button data-go="family">Ghar wale</button><button data-go="safar">Safar</button></nav>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), phone=$('phone'), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const lerp=(a,b,k)=>a+(b-a)*k;
+
+/* One line, three shapes: beating, confirmed, silent */
+const SHAPE={
+  pulse:[6,32,30,32,40,12,54,52,64,22,70,32,94,32],
+  tick:[24,32,30.300,38,36.700,44,43,50,54.300,37.300,65.700,24.700,77,12],
+  flat:[6,32,30,32,40,32,54,32,64,32,70,32,94,32]
+};
+document.querySelectorAll('[data-mark]').forEach(e=>{
+  const k=e.dataset.mark,p=SHAPE[k].join(' ');
+  e.insertAdjacentHTML('afterbegin',`<svg class="mark" viewBox="0 0 100 64" aria-hidden="true"><polyline class="base" points="${p}"${k==='pulse'?'':' style="opacity:1"'}/>${k==='pulse'?`<polyline class="sweep" points="${p}" pathLength="100"/>`:''}</svg>`);
+});
+let shape=[...SHAPE.pulse],morph=0;
+function setMark(k){
+  const from=[...shape],to=SHAPE[k],t0=performance.now(),id=++morph,els=$('tap').querySelectorAll('polyline');
+  (function f(){if(id!==morph)return;const t=calm?1:Math.min(1,(performance.now()-t0)/420),e=1-Math.pow(1-t,3);
+    shape=from.map((v,i)=>lerp(v,to[i],e));els.forEach(p=>p.setAttribute('points',shape.join(' ')));if(t<1)requestAnimationFrame(f)})();
+}
+
+/* Background lines: flow round the button, ripple on tap, go flat when silent */
+const cv=$('lines'),cx=cv.getContext('2d');
+const SCENE={welcome:{amp:7,a:.5},setup:{y:.82,amp:9,a:.26},home:{amp:7,a:.5},done:{amp:11,a:.6,tint:1},late:{amp:0,a:.42,warm:1},family:{y:.7,amp:10,a:.34},safar:{y:.56,amp:8,a:.2},chat:{y:.5,amp:6,a:.1},lock:{y:.36,amp:9,a:.3},alert:{y:.2,f:48,amp:0,a:.5,warm:1}};
+let cur={tint:0,f:150,y:.45,r:0,amp:7,a:0,warm:0},goal={...cur},ripple=-1e9,W=0,H=0;
+function aim(k){
+  const s=SCENE[k],t=document.querySelector('.screen.on .tap'),b=phone.getBoundingClientRect();
+  goal={tint:s.tint||0,f:s.f||150,y:s.y||.45,r:0,amp:s.amp,a:s.a,warm:s.warm||0};
+  if(t){let y=t.offsetHeight/2,e=t;while(e&&e!==phone){y+=e.offsetTop;e=e.offsetParent}goal.y=y/b.height;goal.r=t.offsetWidth/2+12}
+  if(calm){cur={...goal};draw(0)}
+}
+function size(){const d=Math.min(2,devicePixelRatio||1);W=phone.clientWidth;H=phone.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+function draw(now){
+  const t=now/1000,rt=(now-ripple)/1000,cy=cur.y*H,mx=W/2,R=cur.r;
+  cx.clearRect(0,0,W,H);cx.lineWidth=1;
+  const hue=cx.createLinearGradient(0,0,W,0);['#ff6b3d','#ffc23d','#3fe0a0','#35b6ff','#ff6fb5'].forEach((c,i)=>hue.addColorStop(i/4,c));
+  const gb=Math.round(lerp(255,120,cur.warm)),bb=Math.round(lerp(255,90,cur.warm));
+  for(let i=-15;i<15;i++){
+    const d0=(i+.5)*15,fade=Math.exp(-Math.pow(d0/cur.f,2)),al=cur.a*fade;if(al<.012)continue;
+    cx.strokeStyle=`rgba(255,${gb},${bb},${al*(1-cur.tint)})`;cx.beginPath();
+    for(let x=-4;x<=W+6;x+=6){
+      const dx=x-mx,lift=R?R*R*Math.exp(-.6*(dx/R)**2-(dx/R)**4):0;
+      let y=Math.sign(d0)*Math.sqrt(d0*d0+lift);
+      const edge=R?1-.75*Math.exp(-dx*dx/(R*R)):1;
+      y+=cur.amp*edge*(Math.sin(x*.014+t*.7+i*.22)+.5*Math.sin(x*.031-t*.95+i*.13));
+      if(rt<2.2){const dist=Math.hypot(dx,y),f=dist-R-rt*260;y+=Math.sign(d0)*15*Math.exp(-f*f/1400)*(1-rt/2.2)}
+      x<0?cx.moveTo(x,cy+y):cx.lineTo(x,cy+y);
+    }
+    cx.stroke();if(cur.tint>.02){cx.globalAlpha=Math.min(1,al*1.5)*cur.tint;cx.strokeStyle=hue;cx.stroke();cx.globalAlpha=1}
+  }
+}
+function loop(now){for(const k in cur)cur[k]=lerp(cur[k],goal[k],.07);draw(now);requestAnimationFrame(loop)}
+
+const views=[['welcome','1. Welcome'],['setup','2. Setup'],['home','3. Home, waiting'],['done','4. Home, tapped'],['late','5. Home, missed'],['family','6. Family'],['chat','7. Chat'],['lock','8. Notifications'],['safar','9. Travel'],['alert','10. What Ammi gets']];
+$('nav').innerHTML=views.map(([k,t])=>`<button data-go="${k}">${t}</button>`).join('');
+const chats={
+ Ammi:{state:'Zinda, aaj 9:12 AM',msgs:[['me','Office pohnch gaya'],['','Shukar hai. Dhyan rakhna'],['yaad','Aap ki yaad aa rahi hai'],['','Khana khaya?']]},
+ Sana:{state:'Zinda, aaj 1:40 PM',msgs:[['','Kal ghar aa rahe ho?'],['me','Haan, shaam tak']]},
+ Bilal:{state:'Kal raat se khamosh',msgs:[['me','Zinda ho?']]}
+};
+let person='Ammi';
+function bubble([c,t]){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('msgs').append(d);$('msgs').scrollTop=1e6}
+function openChat(p){person=p;$('cname').textContent=p;$('cstate').textContent=chats[p].state;$('msgs').replaceChildren();chats[p].msgs.forEach(bubble)}
+function send(t,yaad){const m=[yaad?'me yaad':'me',t];chats[person].msgs.push(m);bubble(m);navigator.vibrate?.(20)}
+const home={
+ home:{streak:'12 din',label:'Haan, zinda hoon',arc:62,mark:'pulse',line:'Ammi poochh rahi hain.',under:'Aaj raat 10:00 tak tap karein'},
+ done:{streak:'13 din',label:'Zinda',arc:100,mark:'tick',line:'Ammi ko tasalli ho gayi.',under:'Aaj 4:18 PM par tap hua'},
+ late:{streak:'12 din',label:'Haan, zinda hoon',arc:8,mark:'flat',line:'Ammi fikar kar rahi hain.',under:'30 minute mein unhein khabar jayegi'}
+};
+let mode='home';
+function play(el){el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap')}
+function go(k){
+  const isHome=k in home,s=isHome?'home':k;
+  if(isHome){mode=k;const h=home[k];$('streak').textContent=h.streak;$('label').textContent=h.label;$('arc').style.strokeDashoffset=100-h.arc;$('line').textContent=h.line;$('under').textContent=h.under;setMark(h.mark);play($('line').parentElement)}
+  phone.className='phone'+(k==='late'?' late':k==='done'?' done':'')+(['home','done','late','family','safar'].includes(k)?' bar':'');
+  document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.dataset.s===s));
+  $('tabs').hidden=!phone.classList.contains('bar');
+  if(k==='chat')openChat(person);
+  $('tabs').firstElementChild.style.transform='translateX('+Math.max(0,['home','family','safar'].indexOf(s))*100+'%)';
+  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.go===s));
+  $('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.go===k));
+  aim(k);history.replaceState(null,'','#'+k);
+}
+let timer;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('on'),2200)}
+let mins=660;function clock(d){mins=Math.min(690,Math.max(420,mins+d));$('clock').textContent=Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.chat){person=b.dataset.chat;go('chat')}
+  if(b.dataset.say)send(b.dataset.say,'yaad' in b.dataset);
+  if(b.dataset.go)go(b.dataset.go==='home'&&b.closest('.tabs')?mode:b.dataset.go);
+  if(b.dataset.toast)toast(b.dataset.toast);
+  if(b.parentElement.classList.contains('chips'))[...b.parentElement.children].forEach(c=>c.classList.toggle('on',c===b));
+});
+$('tap').onclick=()=>{if(!calm)ripple=performance.now();if(mode==='done')return toast('Aaj ka tap ho chuka hai');go('done');navigator.vibrate?.(40)};
+$('write').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(t){send(t);$('text').value=''}};
+$('minus').onclick=()=>clock(-30);$('plus').onclick=()=>clock(30);
+let trip=0;
+$('trip').onclick=()=>{trip=(trip+1)%3;
+  $('road').style.setProperty('--p',[0,.5,1][trip]);$('road').classList.toggle('in',trip===2);
+  $('triphead').textContent=['Kab tak ghar pohnchna hai?','Safar jari hai. Khair se jayein.','Ghar pohnch gaye.'][trip];
+  $('tripsub').textContent=trip===2?'Ammi ko khabar mil gayi. Aaram karein.':'Us time tak tap na hua to Ammi ko khabar jayegi.';
+  play($('triphead'));$('trip').textContent=['Safar shuru','Ghar pohnch gaye','Naya safar'][trip];
+  $('minus').style.visibility=$('plus').style.visibility=trip?'hidden':''};
+const now=()=>location.hash.slice(1);
+size();go(views.some(v=>v[0]===now())?now():'welcome');
+new ResizeObserver(()=>{size();aim(now())}).observe(phone);document.fonts.ready.then(()=>aim(now()));
+if(!calm)requestAnimationFrame(loop);
+</script>
+</body>
+</html>

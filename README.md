@@ -1,0 +1,11 @@
+# Zinda Ho?
+
+One tap a day tells your family you are okay. Miss it, and they are asked to check on you.
+
+- Daily check-in with a reminder before the family is told
+- Family list, chat and "thinking of you" nudges
+- Travel mode: "home by 11 PM"
+- English, Roman Urdu and Urdu
+- Installs to the phone's home screen
+
+Zinda Ho? is not an emergency service. In an emergency call 15 or 1122.
