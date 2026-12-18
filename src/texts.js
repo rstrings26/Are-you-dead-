@@ -68,7 +68,7 @@ const TAP = { roman: 'Haan, zinda hoon', ur: 'ہاں، زندہ ہوں', en: "Ye
 const REPLY = { roman: 'Jawab likhein', ur: 'جواب لکھیں', en: 'Reply' };
 
 export function note(key, lang, { n = '', b = '', from = '' } = {}) {
-  const fill = s => s.replace('{n}', () => n).replace('{b}', () => [...b].slice(0, 160).join(''));
+  const fill = s => s.replace('{n}', () => lang === 'ur' ? `\u2068${n}\u2069` : n).replace('{b}', () => [...b].slice(0, 160).join(''));
   const [title, body] = T[key][lang].map(fill);
   const self = ['remind', 'late'].includes(key);
   const chat = ['yaad', 'ask', 'text', 'joined'].includes(key);

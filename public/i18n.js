@@ -161,7 +161,8 @@ export let lang = LANGS[localStorage.lang] ? localStorage.lang : guess;
 
 export function t(key, vars = {}) {
   const s = W[key]?.[order.indexOf(lang)] ?? key;
-  return s.replace(/\{(\w)\}/g, (_, k) => vars[k] ?? '');
+  // In Urdu, names and times are isolated so English ones don't shuffle the sentence.
+  return s.replace(/\{(\w)\}/g, (_, k) => lang === 'ur' ? `\u2068${vars[k] ?? ''}\u2069` : vars[k] ?? '');
 }
 export function setLang(l) {
   if (LANGS[l]) lang = localStorage.lang = l;
@@ -175,7 +176,7 @@ export function setLang(l) {
 }
 
 const locale = () => lang === 'ur' ? 'ur-PK-u-nu-latn' : 'en-US';
-export const clock = ts => new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit', hour12: true }).format(ts);
+export const clock = ts => new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit', hour12: true }).format(ts).replace(/^.*$/, s => lang === 'ur' ? `\u2066${s}\u2069` : s);
 export const minutes = m => clock(new Date(2026, 0, 1, Math.floor(m / 60), m % 60));
 export function when(ts) {
   const day = d => new Date(d).setHours(0, 0, 0, 0), gap = Math.round((day(ts) - day(Date.now())) / 86400000);

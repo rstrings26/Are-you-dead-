@@ -148,7 +148,7 @@ function renderFamily() {
   for (const f of S.family) {
     const row = el('div', 'who' + (lost(f) ? ' lost' : f.today ? '' : ' wait')), open = el('button', 'open'), dot = el('span', 'dot'), text = el('span', 't');
     dot.innerHTML = mark(lost(f) ? 'flat' : f.today ? 'tick' : 'pulse');
-    text.append(el('strong', '', f.nick), el('small', '', f.unread && !lost(f) ? last(f.last) : status(f)));
+    text.append(el('strong', '', f.nick), el('small', '', f.unread && !lost(f) && !f.trip ? last(f.last) : status(f)));
     open.append(dot, text);
     open.onclick = () => go(lost(f) ? 'alert' : 'chat', f.id);
     row.append(open);
@@ -179,7 +179,7 @@ function renderTrip() {
 function renderAlert() {
   const f = S.family.find(f => f.id === person);
   if (!f) return go('family');
-  if (!lost(f)) return go('chat', f.id);
+  if (!lost(f)) return go('family');
   const trip = f.trip?.stage === 2, n = f.nick;
   set('alertHead', t(trip ? 'alertTrip' : f.test ? 'alertTest' : 'alertMiss', { n }));
   set('alertSub', t('alertSub'));
@@ -294,7 +294,11 @@ async function subscribe() {
   let sub = await reg.pushManager.getSubscription();
   // A subscription made with another key would silently never arrive.
   if (sub && String(new Uint8Array(sub.options.applicationServerKey || [])) !== String(raw)) { await sub.unsubscribe(); sub = null; }
-  sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+  // On weak internet this can hang for good, so give up after a while and say so.
+  sub ||= await Promise.race([
+    reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw }),
+    new Promise((_, no) => setTimeout(() => no(new ApiError('net')), 45000))
+  ]);
   await api('POST', 'push', { sub: sub.toJSON() });
 }
 async function notifications() {
