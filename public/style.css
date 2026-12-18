@@ -187,3 +187,9 @@ dialog .toast{position:fixed;bottom:24px}
 [dir=rtl] .clock,[dir=rtl] .bigcode{letter-spacing:-.03em!important}
 @media(max-height:700px){.mid{gap:18px}.clock{font-size:60px}.alert .mark{margin:4px auto 14px}.tap{width:min(220px,34vh,72vw)}.facts{margin:14px 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.moving .base{opacity:1}.moving .sweep{display:none}}
+
+.face b{max-width:82%;text-align:center;line-height:1.25;overflow-wrap:anywhere;text-wrap:balance}
+.edit{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:4px auto 0;padding:0 14px;color:var(--soft);font-size:15px;font-weight:500;position:relative}
+.edit[hidden]{display:none}
+.edit svg{width:16px;height:16px}
+.ideas button{flex:1 1 44%}

@@ -3,14 +3,14 @@ export const LANGS = ['roman', 'ur', 'en'];
 
 const T = {
   remind: {
-    roman: ['Zinda ho?', 'Ghar walon ko intezar hai. Bas ek tap.'],
-    ur: ['زندہ ہو؟', 'گھر والوں کو انتظار ہے۔ بس ایک ٹیپ۔'],
-    en: ['Still alive?', 'Your family is waiting. Just one tap.']
+    roman: ['Theek ho?', 'Ghar walon ko intezar hai. Bas ek tap.'],
+    ur: ['ٹھیک ہو؟', 'گھر والوں کو انتظار ہے۔ بس ایک ٹیپ۔'],
+    en: ['You okay?', 'Your family is waiting. Just one tap.']
   },
   late: {
-    roman: ['Time ho gaya, zinda ho?', 'Abhi tap karein, warna ghar walon ko khabar jayegi.'],
-    ur: ['وقت ہو گیا، زندہ ہو؟', 'ابھی ٹیپ کریں، ورنہ گھر والوں کو خبر جائے گی۔'],
-    en: ["Time's up. Still alive?", 'Tap now, or your family will be told.']
+    roman: ['Time ho gaya, theek ho?', 'Abhi tap karein, warna ghar walon ko khabar jayegi.'],
+    ur: ['وقت ہو گیا، ٹھیک ہو؟', 'ابھی ٹیپ کریں، ورنہ گھر والوں کو خبر جائے گی۔'],
+    en: ["Time's up. You okay?", 'Tap now, or your family will be told.']
   },
   missed: {
     roman: ['{n} ne aaj tap nahi kiya', 'Shayad phone band ho. Ek dafa call kar ke pooch lein.'],
@@ -64,10 +64,10 @@ const T = {
     en: ['{n} is home', 'Safe and sound.']
   }
 };
-const TAP = { roman: 'Haan, zinda hoon', ur: 'ہاں، زندہ ہوں', en: "Yes, I'm alive" };
+const TAP = { roman: 'Main theek hoon', ur: 'میں ٹھیک ہوں', en: "I'm okay" };
 const REPLY = { roman: 'Jawab likhein', ur: 'جواب لکھیں', en: 'Reply' };
 
-export function note(key, lang, { n = '', b = '', from = '' } = {}) {
+export function note(key, lang, { n = '', b = '', from = '', say } = {}) {
   const fill = s => s.replace('{n}', () => lang === 'ur' ? `\u2068${n}\u2069` : n).replace('{b}', () => [...b].slice(0, 160).join(''));
   const [title, body] = T[key][lang].map(fill);
   const self = ['remind', 'late'].includes(key);
@@ -77,6 +77,6 @@ export function note(key, lang, { n = '', b = '', from = '' } = {}) {
     title, body, kind: key, lang, dir: lang === 'ur' ? 'rtl' : 'ltr',
     tag: self ? 'checkin' : chat ? key + from : 'care' + from,
     url: self ? '/#home' : key === 'arrive' ? '/#safar' : chat ? '/#chat/' + from : alert ? '/#alert/' + from : '/#family',
-    actions: self ? [{ action: 'tap', title: TAP[lang] }] : chat && key !== 'joined' ? [{ action: 'open', title: REPLY[lang] }] : []
+    actions: self ? [{ action: 'tap', title: say || TAP[lang] }] : chat && key !== 'joined' ? [{ action: 'open', title: REPLY[lang] }] : []
   };
 }

@@ -90,7 +90,7 @@ function status(f) {
   if (f.trip?.stage === 2) return t('notHome');
   if (f.stage === 3) return t(f.test ? 'silentTest' : 'silent');
   if (f.trip) return t('onTrip', { t: clock(f.trip.due) });
-  if (f.today) return t('aliveAt', { t: when(f.lastTap) });
+  if (f.today) return f.say ? `\u2068${f.say}\u2069 · \u2068${when(f.lastTap)}\u2069` : t('okayAt', { t: when(f.lastTap) });
   if (f.lastTap) return t('lastAt', { t: when(f.lastTap) });
   return t(f.time == null ? 'watching' : 'never');
 }
@@ -128,9 +128,10 @@ function renderHome() {
     under = me.test ? t('testLeft', { t: Math.max(0, Math.ceil((left + me.grace) / 1000)) }) : me.due ? t('tapBy', { t: when(me.due) }) : t('tapAny');
   }
   set('streak', me.streak > 1 ? t('days', { t: me.streak }) : me.streak ? t('day') : '');
-  set('label', t(mode === 'done' ? 'alive' : 'yesAlive'));
+  set('label', me.say || t('okay'));
   set('line', line({ home: 'waits', done: 'relieved', late: 'worried' }[mode]));
   set('under', under);
+  $('edit').hidden = mode === 'late'; // nothing should sit beside the tap when time is up
   $('arc').style.strokeDashoffset = 100 - arc;
   $('arc').style.opacity = arc > .5 ? 1 : 0; // an empty ring would still draw a dot
   morph($('tap'), { home: 'pulse', done: 'tick', late: 'flat' }[mode]);
@@ -449,8 +450,22 @@ const DO = {
     f.name.value = S.me.name; f.phone.value = S.me.phone || ''; f.watch.checked = S.me.time == null;
     setTime(box, S.me.time ?? 1320); follow(f);
     pushLabel();
+    set('sayNow', S.me.say || t('okay'));
     $('installRow').hidden = installed();
     $('settings').showModal();
+  },
+  say() {
+    const input = el('input'), label = el('label', 'field'), chips = el('div', 'chips ideas'), ok = el('button', 'cta', t('save'));
+    input.value = S.me.say || t('okay'); input.maxLength = 30; input.dir = 'auto'; input.setAttribute('aria-label', t('sayTitle'));
+    label.append(input);
+    for (const idea of t('sayIdeas').split('|')) { const b = el('button', '', idea); b.type = 'button'; b.onclick = () => { input.value = idea; }; chips.append(b); }
+    ok.onclick = () => busy(ok, async () => {
+      const text = input.value.trim();
+      use(await api('POST', 'me', { say: text === t('okay') ? '' : text })); // the usual words stay translated for each reader
+      $('sheet').close(); toast(t('saved'));
+    });
+    input.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
+    sheet(t('sayTitle'), [el('p', 'sub', t('saySub')), label, chips, ok]);
   },
   notifications,
   install,

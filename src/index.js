@@ -26,6 +26,7 @@ const phoneNo = v => {
   if (!/^\+?\d{3,15}$/.test(s)) throw new Bad('phone');
   return s;
 };
+const ownWords = v => typeof v === 'string' && !v.trim() ? null : words(v, 30);
 const checkin = v => {
   if (v === null) return null;
   if (!Number.isInteger(v) || v < 0 || v > 1439) throw new Bad('time');
@@ -48,8 +49,8 @@ export async function sweep(env, now = Date.now()) {
     `UPDATE users SET stage = ${stage} WHERE stage < ${stage} AND id IN
       (SELECT id FROM users WHERE stage < ${stage} AND due IS NOT NULL AND ${where} <= ? ORDER BY due LIMIT 5) RETURNING *`).bind(now).all()).results;
   for (const u of await people(3, 'due + grace')) await tellFamily(env, u.id, u.test ? 'test' : 'missed', now);
-  for (const u of await people(2, 'due')) await push(env, u.id, note('late', u.lang), now);
-  for (const u of await people(1, 'due - 3600000')) await push(env, u.id, note('remind', u.lang), now);
+  for (const u of await people(2, 'due')) await push(env, u.id, note('late', u.lang, { say: u.say }), now);
+  for (const u of await people(1, 'due - 3600000')) await push(env, u.id, note('remind', u.lang, { say: u.say }), now);
 
   const trips = async (stage, before) => (await env.DB.prepare(
     `UPDATE trips SET stage = ${stage} WHERE stage < ${stage} AND owner IN
@@ -73,7 +74,7 @@ async function state(env, me, now) {
   ])).map(r => r.results);
   const reachable = new Set(subs.map(s => s.owner));
   const view = u => ({
-    id: u.id, name: u.name, phone: u.phone, time: u.checkin, streak: liveStreak(u, now), lastTap: u.last_tap,
+    id: u.id, name: u.name, phone: u.phone, say: u.say, time: u.checkin, streak: liveStreak(u, now), lastTap: u.last_tap,
     today: u.last_day === localDay(now, u.tz), due: u.due, stage: u.stage, test: !!u.test, push: reachable.has(u.id)
   });
   const trip = id => {
@@ -177,13 +178,14 @@ export async function handle(req, env, ctx, now = Date.now()) {
         ...me,
         name: body.name === undefined ? me.name : words(body.name, 40),
         phone: body.phone === undefined ? me.phone : phoneNo(body.phone),
+        say: body.say === undefined ? me.say : ownWords(body.say),
         lang: pick(body.lang, LANGS, me.lang),
         tz: body.tz && validTz(body.tz) ? body.tz : me.tz,
         checkin: body.time === undefined ? me.checkin : checkin(body.time)
       };
       const moved = u.checkin !== me.checkin || u.tz !== me.tz;
       if (moved) Object.assign(u, { due: nextDue(u, now, me.last_day === localDay(now, u.tz)), stage: 0, test: 0, grace: GRACE });
-      await env.DB.prepare('UPDATE users SET name = ?, phone = ?, lang = ?, tz = ?, checkin = ?, due = ?, stage = ?, test = ?, grace = ? WHERE id = ?').bind(u.name, u.phone, u.lang, u.tz, u.checkin, u.due, u.stage, u.test, u.grace, me.id).run();
+      await env.DB.prepare('UPDATE users SET name = ?, phone = ?, say = ?, lang = ?, tz = ?, checkin = ?, due = ?, stage = ?, test = ?, grace = ? WHERE id = ?').bind(u.name, u.phone, u.say, u.lang, u.tz, u.checkin, u.due, u.stage, u.test, u.grace, me.id).run();
       return fresh();
     }
 

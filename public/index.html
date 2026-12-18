@@ -63,8 +63,9 @@
     <div class="top"><span class="word" lang="ur">زندہ ہو؟</span><span class="side"><span class="streak" id="streak"></span><button class="icon" data-do="settings" data-tl="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button></span></div>
     <div class="mid">
       <button class="tap" id="tap"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="a" cx="100" cy="100" r="98"/><circle class="b" id="arc" cx="100" cy="100" r="98" pathLength="100" stroke-dasharray="100"/></svg>
-        <span class="face" data-mark="pulse"><b id="label"></b></span></button>
+        <span class="face" data-mark="pulse"><b id="label" dir="auto"></b></span></button>
       <div class="say" aria-live="polite"><strong id="line"></strong><span id="under"></span></div>
+      <button class="edit" id="edit" data-do="say"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1Z"/></svg><span data-t="editSay"></span></button>
     </div>
     <div class="hint" id="hint" hidden><span id="hintText"></span><button class="nudge" id="hintGo"></button><button class="icon" id="hintX" data-tl="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   </section>
@@ -81,7 +82,7 @@
       <a class="icon" id="ccall" hidden><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3Z"/></svg></a>
       <button class="icon" data-do="removePerson" id="cremove"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="19" cy="12" r=".8"/></svg></button></div>
     <div class="msgs" id="msgs" role="log" tabindex="0"></div>
-    <div class="asks"><button class="yaadbtn" data-do="yaad" data-t="yaadBtn"></button><button data-ask="askAlive" data-t="askAlive"></button><button data-ask="askFood" data-t="askFood"></button></div>
+    <div class="asks"><button class="yaadbtn" data-do="yaad" data-t="yaadBtn"></button><button data-ask="askOkay" data-t="askOkay"></button><button data-ask="askFood" data-t="askFood"></button></div>
     <form class="write" id="write"><input name="text" data-tp="write" data-tl="write" autocomplete="off" maxlength="1000" enterkeyhint="send"><button data-tl="send"><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></form>
   </section>
 
@@ -123,6 +124,7 @@
     <button class="cta" data-t="save"></button>
   </form>
   <div class="rows">
+    <button data-do="say"><span data-t="editSay"></span><em id="sayNow" dir="auto"></em></button>
     <button data-do="notifications"><span data-t="notifs"></span><em id="pushState"></em></button>
     <button data-do="install" id="installRow"><span data-t="install"></span></button>
     <button data-do="test"><span><span data-t="test"></span><small data-t="testSub"></small></span></button>

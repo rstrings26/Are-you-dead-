@@ -29,7 +29,7 @@ function d1(db) {
 
 beforeEach(() => {
   const db = new DatabaseSync(':memory:');
-  db.exec(readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8'));
+  for (const f of ['0001_init', '0002_own_message']) db.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), 'utf8'));
   env = { DB: d1(db) };
   now = at('2026-12-18T14:00');
   pushes = []; phones = new Map(); waiting = []; pushStatus = 201;
@@ -70,9 +70,9 @@ const titles = () => pushes.splice(0).map(p => `${p.to}: ${p.title}`);
 test('reminder, late notice and family alert each go out once, in order', async () => {
   const { ali, ammi, aliId } = await family();
   await run(at('2026-12-18T20:59')); assert.deepEqual(titles(), []);
-  await run(at('2026-12-18T21:00')); assert.deepEqual(titles(), ['ali: Still alive?']);
+  await run(at('2026-12-18T21:00')); assert.deepEqual(titles(), ['ali: You okay?']);
   await run(at('2026-12-18T21:01')); assert.deepEqual(titles(), []);
-  await run(at('2026-12-18T22:00')); assert.deepEqual(titles(), ["ali: Time's up. Still alive?"]);
+  await run(at('2026-12-18T22:00')); assert.deepEqual(titles(), ["ali: Time's up. You okay?"]);
   await run(at('2026-12-18T22:29')); assert.deepEqual(titles(), []);
   await run(at('2026-12-18T22:30')); assert.deepEqual(titles(), ['ammi: Beta ne aaj tap nahi kiya']);
   await run(at('2026-12-18T22:31')); assert.deepEqual(titles(), []);
@@ -113,7 +113,7 @@ test('a relative can say they are fine, and the next day works as usual', async 
 test('the two-minute test is labelled as a test and leaves the real time alone', async () => {
   const { ali, ammi, aliId } = await family();
   await call(ali, 'POST', 'test');
-  await run(now + MIN); assert.deepEqual(titles(), ["ali: Time's up. Still alive?"]);
+  await run(now + MIN); assert.deepEqual(titles(), ["ali: Time's up. You okay?"]);
   await run(now + MIN); assert.deepEqual(titles(), ['ammi: Test: Beta ne tap nahi kiya']);
   const s = await call(ammi, 'POST', 'fine/' + aliId);
   assert.equal(s.family[0].due, at('2026-12-18T22:00'));
@@ -199,4 +199,19 @@ test('deadlines follow the clock where the clock changes', () => {
   const u = { checkin: 22 * 60, tz: 'America/Toronto' };
   assert.equal(nextDue(u, Date.parse('2026-03-07T12:00-05:00'), true), Date.parse('2026-03-08T22:00-04:00'));
   assert.equal(nextDue({ checkin: 0, tz: 'Asia/Karachi' }, at('2026-12-18T23:00'), false), at('2026-12-20T00:00'), 'an hour away is too soon');
+});
+
+test('people can write their own message', async () => {
+  const { ali, ammi } = await family();
+  const seen = async () => (await call(ammi, 'GET', 'state')).family[0].say;
+  assert.equal(await seen(), null);
+  await call(ali, 'POST', 'me', { say: '  Ghar par hoon ' });
+  assert.equal(await seen(), 'Ghar par hoon');
+  await call(ali, 'POST', 'me', { lang: 'ur' });
+  assert.equal(await seen(), 'Ghar par hoon');
+  now = at('2026-12-18T21:00'); await sweep(env, now);
+  assert.equal(pushes.find(p => p.to === 'ali' && p.kind === 'remind').actions[0].title, 'Ghar par hoon');
+  await fails(call(ali, 'POST', 'me', { say: 'x'.repeat(31) }), 'text');
+  await call(ali, 'POST', 'me', { say: '' });
+  assert.equal(await seen(), null);
 });
