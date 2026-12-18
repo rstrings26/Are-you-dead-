@@ -17,6 +17,7 @@ async function api(method, path, body) {
   try {
     res = await fetch('/api/' + path, {
       method, body: body && JSON.stringify(body),
+      signal: AbortSignal.timeout?.(20000), // a request stuck on weak internet must not stop later ones
       headers: { 'content-type': 'application/json', ...(store.token && { authorization: 'Bearer ' + store.token }) }
     });
   } catch { throw new ApiError('net'); }

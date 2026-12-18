@@ -75,6 +75,7 @@ export async function push(env, userId, payload, now = Date.now()) {
       });
       if (res.status === 404 || res.status === 410) await env.DB.prepare('DELETE FROM subs WHERE endpoint = ?').bind(sub.endpoint).run();
       else if (!res.ok) console.error('push refused', res.status, await res.text());
+      if (res.ok) console.log('push sent', payload.kind);
       return res.ok;
     } catch (e) {
       console.error('push failed', e.message);
