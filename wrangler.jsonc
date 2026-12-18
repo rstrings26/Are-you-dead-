@@ -1,0 +1,17 @@
+{
+  "name": "zinda-ho",
+  "main": "src/index.js",
+  "compatibility_date": "2026-05-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "zinda-ho", "database_id": "local", "migrations_dir": "migrations" }
+  ],
+  // Every minute: remind people, then tell the family. Runs even when every phone is off.
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true }
+}

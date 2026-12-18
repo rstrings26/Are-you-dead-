@@ -1,0 +1,17 @@
+{
+  "name": "zinda-ho",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply zinda-ho --local && wrangler dev --test-scheduled --port 8787",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply zinda-ho --remote"
+  },
+  "devDependencies": {
+    "@fontsource-variable/noto-sans-arabic": "^5.3.1",
+    "@fontsource-variable/onest": "^5.3.2",
+    "@fontsource/gulzar": "^5.3.1",
+    "http_ece": "^1.2.3",
+    "wrangler": "^4.172.1"
+  }
+}
