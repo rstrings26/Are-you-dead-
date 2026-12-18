@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Zinda Ho?",
+  "short_name": "Zinda Ho?",
+  "description": "One tap a day tells your family you are okay.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "categories": ["lifestyle", "social"],
+  "icons": [
+    { "src": "/icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Safar", "url": "/#safar" },
+    { "name": "Ghar wale", "url": "/#family" }
+  ]
+}

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="One tap a day tells your family you are okay.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zinda Ho?">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Zinda Ho?</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/192.png">
+<link rel="apple-touch-icon" href="/icons/180.png">
+<link rel="preload" href="/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="phone" id="phone">
+  <canvas id="lines" aria-hidden="true"></canvas>
+  <div class="aura" aria-hidden="true"></div>
+
+  <section class="screen" data-s="welcome">
+    <div class="top"><span class="word" lang="ur">زندہ ہو؟</span></div>
+    <div class="langs" role="group" data-tl="language"></div>
+    <div class="mid">
+      <div class="tap" aria-hidden="true"><svg class="ring" viewBox="0 0 200 200"><circle class="a" cx="100" cy="100" r="98"/></svg><div class="face" data-mark="pulse"></div></div>
+      <div class="hello"><h1 data-t="wTitle"></h1><p class="sub" data-t="wSub"></p></div>
+    </div>
+    <button class="cta" data-go="setup" data-t="start"></button>
+    <button class="quiet" data-go="code" data-t="haveCode"></button>
+  </section>
+
+  <form class="screen" data-s="code" id="codeForm">
+    <div class="top"><button type="button" class="icon back" data-go="welcome" data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button></div>
+    <h1 data-t="codeTitle"></h1>
+    <p class="sub" data-t="codeSub"></p>
+    <label class="field"><span data-t="code"></span><input name="code" class="codein" dir="ltr" autocapitalize="characters" autocomplete="one-time-code" spellcheck="false" maxlength="120" required></label>
+    <div class="push"><button class="cta" data-t="next"></button></div>
+  </form>
+
+  <form class="screen" data-s="setup" id="setupForm">
+    <div class="top"><button type="button" class="icon back" data-go="welcome" data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button></div>
+    <h1 id="setupTitle"></h1>
+    <label class="field"><span data-t="yourName"></span><input name="name" autocomplete="given-name" maxlength="40" required></label>
+    <label class="field" id="nickField" hidden><span id="nickLabel"></span><input name="nick" autocomplete="off" maxlength="40"></label>
+    <div class="field" role="group" aria-labelledby="byWhen"><span id="byWhen" data-t="byWhen"></span><div class="chips" data-times></div></div>
+    <label class="check"><input type="checkbox" name="watch"><span data-t="watchOnly"></span></label>
+    <label class="field"><span data-t="yourPhone"></span><input name="phone" type="tel" dir="ltr" autocomplete="tel" maxlength="20"><small data-t="phoneWhy"></small></label>
+    <div class="push"><button class="cta" data-t="next"></button></div>
+  </form>
+
+  <form class="screen" data-s="invite" id="inviteForm">
+    <div class="top"><button type="button" class="icon back" data-go="family" data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button></div>
+    <h1 data-t="inviteTitle"></h1>
+    <p class="sub" data-t="inviteSub"></p>
+    <label class="field"><span data-t="theyAre"></span><input name="nick" data-tp="eg" autocomplete="off" maxlength="40" required></label>
+    <div class="push"><button class="cta" data-t="makeLink"></button><button type="button" class="quiet" data-go="home" data-t="laterBtn"></button></div>
+  </form>
+
+  <section class="screen" data-s="home">
+    <div class="top"><span class="word" lang="ur">زندہ ہو؟</span><span class="side"><span class="streak" id="streak"></span><button class="icon" data-do="settings" data-tl="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button></span></div>
+    <div class="mid">
+      <button class="tap" id="tap"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="a" cx="100" cy="100" r="98"/><circle class="b" id="arc" cx="100" cy="100" r="98" pathLength="100" stroke-dasharray="100"/></svg>
+        <span class="face" data-mark="pulse"><b id="label"></b></span></button>
+      <div class="say" aria-live="polite"><strong id="line"></strong><span id="under"></span></div>
+    </div>
+    <div class="hint" id="hint" hidden><span id="hintText"></span><button class="nudge" id="hintGo"></button><button class="icon" id="hintX" data-tl="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  </section>
+
+  <section class="screen" data-s="family">
+    <div class="top"><span class="word" lang="ur">زندہ ہو؟</span></div>
+    <h1 data-t="tabFamily"></h1>
+    <div id="people"></div>
+    <div class="push"><button class="cta" data-go="invite" data-t="inviteMore"></button></div>
+  </section>
+
+  <section class="screen chat" data-s="chat">
+    <div class="chead"><button class="icon back" data-go="family" data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div class="cwho"><strong id="cname"></strong><small id="cstate"></small></div>
+      <a class="icon" id="ccall" hidden><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3Z"/></svg></a>
+      <button class="icon" data-do="removePerson" id="cremove"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="19" cy="12" r=".8"/></svg></button></div>
+    <div class="msgs" id="msgs" role="log" tabindex="0"></div>
+    <div class="asks"><button class="yaadbtn" data-do="yaad" data-t="yaadBtn"></button><button data-ask="askAlive" data-t="askAlive"></button><button data-ask="askFood" data-t="askFood"></button></div>
+    <form class="write" id="write"><input name="text" data-tp="write" data-tl="write" autocomplete="off" maxlength="1000" enterkeyhint="send"><button data-tl="send"><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></form>
+  </section>
+
+  <section class="screen" data-s="safar">
+    <div class="top"><span class="word" lang="ur">زندہ ہو؟</span></div>
+    <h1 id="tripHead"></h1>
+    <p class="sub" id="tripSub"></p>
+    <div class="mid">
+      <div><div class="step"><button id="minus" data-tl="less">−</button><span class="clock" id="clock" aria-live="polite" dir="ltr"></span><button id="plus" data-tl="more">+</button></div>
+      <p class="sub" id="tripDay"></p></div>
+      <div class="road" id="road" dir="ltr" aria-hidden="true"><i></i><span></span><svg viewBox="0 0 30 30"><path d="M3 14 15 4l12 10M6.500 11.500V26h17V11.500"/></svg></div>
+      <label class="check" id="locRow"><input type="checkbox" id="loc" checked><span><span data-t="shareLoc"></span><small data-t="locWhy"></small></span></label>
+    </div>
+    <button class="cta" id="trip"></button>
+  </section>
+
+  <section class="screen alert" data-s="alert">
+    <div class="top"><button class="icon back" data-go="family" data-tl="back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button></div>
+    <div data-mark="flat"></div>
+    <h1 id="alertHead"></h1>
+    <p class="sub" id="alertSub"></p>
+    <dl class="facts" id="facts"></dl>
+    <p class="sub small" data-t="helpline"></p>
+    <div class="push"><a class="cta" id="alertCall"></a><button class="quiet" id="alertFine" data-t="spoke"></button></div>
+  </section>
+
+  <nav class="tabs" id="tabs" hidden><i aria-hidden="true"></i><button data-go="home" data-t="tabHome"></button><button data-go="family" data-t="tabFamily"></button><button data-go="safar" data-t="tabTrip"></button></nav>
+  <div class="toast" id="toast" role="status"></div>
+</main>
+
+<dialog id="settings" aria-labelledby="setHead">
+  <form id="settingsForm">
+    <div class="dhead"><h2 id="setHead" data-t="settings"></h2><button type="button" class="icon" data-close data-tl="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="langs" role="group" data-tl="language"></div>
+    <label class="field"><span data-t="yourName"></span><input name="name" autocomplete="given-name" maxlength="40" required></label>
+    <label class="field"><span data-t="yourPhone"></span><input name="phone" type="tel" dir="ltr" autocomplete="tel" maxlength="20"></label>
+    <div class="field" role="group" aria-labelledby="byWhen2"><span id="byWhen2" data-t="byWhen"></span><div class="chips" data-times></div></div>
+    <label class="check"><input type="checkbox" name="watch"><span data-t="watchOnly"></span></label>
+    <button class="cta" data-t="save"></button>
+  </form>
+  <div class="rows">
+    <button data-do="notifications"><span data-t="notifs"></span><em id="pushState"></em></button>
+    <button data-do="install" id="installRow"><span data-t="install"></span></button>
+    <button data-do="test"><span><span data-t="test"></span><small data-t="testSub"></small></span></button>
+    <button data-do="move"><span data-t="move"></span></button>
+    <button data-do="delete" class="danger"><span data-t="del"></span></button>
+  </div>
+  <p class="sub small"><span data-t="notice"></span> <span data-t="helpline"></span></p>
+</dialog>
+
+<dialog id="sheet" aria-labelledby="sheetHead">
+  <div class="dhead"><h2 id="sheetHead"></h2><button type="button" class="icon" data-close data-tl="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div id="sheetBody"></div>
+</dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

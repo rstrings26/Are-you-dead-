@@ -1,6 +1,7 @@
 CREATE TABLE users (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
+  phone TEXT,                   -- optional, shown only to linked family
   lang TEXT NOT NULL,
   tz TEXT NOT NULL,
   checkin INTEGER,              -- minutes after local midnight; NULL = only watches over others

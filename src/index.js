@@ -20,6 +20,12 @@ const words = (v, max) => {
   if (!s || [...s].length > max) throw new Bad('text');
   return s;
 };
+const phoneNo = v => {
+  const s = String(v || '').replace(/[\s()-]/g, '');
+  if (!s) return null;
+  if (!/^\+?\d{3,15}$/.test(s)) throw new Bad('phone');
+  return s;
+};
 const checkin = v => {
   if (v === null) return null;
   if (!Number.isInteger(v) || v < 0 || v > 1439) throw new Bad('time');
@@ -67,7 +73,7 @@ async function state(env, me, now) {
   ])).map(r => r.results);
   const reachable = new Set(subs.map(s => s.owner));
   const view = u => ({
-    id: u.id, name: u.name, time: u.checkin, streak: liveStreak(u, now), lastTap: u.last_tap,
+    id: u.id, name: u.name, phone: u.phone, time: u.checkin, streak: liveStreak(u, now), lastTap: u.last_tap,
     today: u.last_day === localDay(now, u.tz), due: u.due, stage: u.stage, test: !!u.test, push: reachable.has(u.id)
   });
   const trip = id => {
@@ -132,10 +138,10 @@ export async function handle(req, env, ctx, now = Date.now()) {
   }
   if (route === 'POST signup') {
     const u = {
-      id: random(12), name: words(body.name, 40), lang: pick(body.lang, LANGS, 'roman'),
+      id: random(12), name: words(body.name, 40), phone: phoneNo(body.phone), lang: pick(body.lang, LANGS, 'roman'),
       tz: body.tz && validTz(body.tz) ? body.tz : 'Asia/Karachi', checkin: checkin(body.time ?? null)
     };
-    await env.DB.prepare('INSERT INTO users (id, name, lang, tz, checkin, due, created) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(u.id, u.name, u.lang, u.tz, u.checkin, nextDue(u, now, false), now).run();
+    await env.DB.prepare('INSERT INTO users (id, name, phone, lang, tz, checkin, due, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(u.id, u.name, u.phone, u.lang, u.tz, u.checkin, nextDue(u, now, false), now).run();
     return json({ token: await newSession(env, u.id, now) });
   }
 
@@ -170,13 +176,14 @@ export async function handle(req, env, ctx, now = Date.now()) {
       const u = {
         ...me,
         name: body.name === undefined ? me.name : words(body.name, 40),
+        phone: body.phone === undefined ? me.phone : phoneNo(body.phone),
         lang: pick(body.lang, LANGS, me.lang),
         tz: body.tz && validTz(body.tz) ? body.tz : me.tz,
         checkin: body.time === undefined ? me.checkin : checkin(body.time)
       };
       const moved = u.checkin !== me.checkin || u.tz !== me.tz;
       if (moved) Object.assign(u, { due: nextDue(u, now, me.last_day === localDay(now, u.tz)), stage: 0, test: 0, grace: GRACE });
-      await env.DB.prepare('UPDATE users SET name = ?, lang = ?, tz = ?, checkin = ?, due = ?, stage = ?, test = ?, grace = ? WHERE id = ?').bind(u.name, u.lang, u.tz, u.checkin, u.due, u.stage, u.test, u.grace, me.id).run();
+      await env.DB.prepare('UPDATE users SET name = ?, phone = ?, lang = ?, tz = ?, checkin = ?, due = ?, stage = ?, test = ?, grace = ? WHERE id = ?').bind(u.name, u.phone, u.lang, u.tz, u.checkin, u.due, u.stage, u.test, u.grace, me.id).run();
       return fresh();
     }
 
