@@ -1,5 +1,6 @@
 {
-  "name": "zinda-ho",
+  // The address is <name>.zinda-ho.workers.dev. "npm run deploy" also updates the first address, zinda-ho.zinda-ho.workers.dev.
+  "name": "app",
   "account_id": "2a9636da40367a915230b25406f2a555",
   "main": "src/index.js",
   "compatibility_date": "2026-05-01",

@@ -1,6 +1,6 @@
 # Zinda Ho?
 
-**Try it:** https://zinda-ho.zinda-ho.workers.dev
+**Try it:** https://app.zinda-ho.workers.dev
 
 One tap a day tells your family you are okay. Miss it, and they are asked to check on you.
 
